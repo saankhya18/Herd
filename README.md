@@ -1,5 +1,5 @@
 # Herd
 
-A distributed GPU scheduler for heterogeneous clusters.
+A hobby project to learn distributed systems by building a GPU aware cluster scheduler in Go.
 
-> Work in progress.
+Still very much a work in progress.
