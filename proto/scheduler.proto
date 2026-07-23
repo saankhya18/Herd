@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package herd;
+
+option go_package = "./proto";
+
+service NodeService {
+  rpc StartJob(JobRequest) returns (JobReply);
+}
+
+message JobRequest {
+  string image = 1;
+}
+
+message JobReply {
+  bool success = 1;
+  string message = 2;
+}
