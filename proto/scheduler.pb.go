@@ -77,6 +77,7 @@ type JobReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Node          string                 `protobuf:"bytes,3,opt,name=node,proto3" json:"node,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -125,6 +126,13 @@ func (x *JobReply) GetMessage() string {
 	return ""
 }
 
+func (x *JobReply) GetNode() string {
+	if x != nil {
+		return x.Node
+	}
+	return ""
+}
+
 var File_proto_scheduler_proto protoreflect.FileDescriptor
 
 const file_proto_scheduler_proto_rawDesc = "" +
@@ -133,10 +141,11 @@ const file_proto_scheduler_proto_rawDesc = "" +
 	"\n" +
 	"JobRequest\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x12\x12\n" +
-	"\x04gpus\x18\x02 \x01(\x05R\x04gpus\">\n" +
+	"\x04gpus\x18\x02 \x01(\x05R\x04gpus\"R\n" +
 	"\bJobReply\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage2;\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x12\n" +
+	"\x04node\x18\x03 \x01(\tR\x04node2;\n" +
 	"\vNodeService\x12,\n" +
 	"\bStartJob\x12\x10.herd.JobRequest\x1a\x0e.herd.JobReplyB\tZ\a./protob\x06proto3"
 

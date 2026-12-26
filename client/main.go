@@ -32,7 +32,7 @@ func main() {
 	}
 
 	conn, err := grpc.NewClient(
-		net.JoinHostPort(common.DaemonHost, common.DaemonPort),
+		net.JoinHostPort(common.SchedulerHost, common.SchedulerPort),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
@@ -53,5 +53,8 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if reply.GetNode() != "" {
+		fmt.Fprintln(os.Stderr, "node:", reply.GetNode())
+	}
 	fmt.Println(reply.Message)
 }
