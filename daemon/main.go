@@ -2,46 +2,52 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net"
+	"strings"
 
 	"herd/common"
 	pb "herd/proto"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Server struct {
-	// Required by gRPC. Our RPC functions (like StartJob) belong to this type.
 	pb.UnimplementedNodeServiceServer
 }
 
-// Runs whenever another program calls StartJob().
 func (s *Server) StartJob(ctx context.Context, req *pb.JobRequest) (*pb.JobReply, error) {
-	fmt.Println("Starting:", req.Image)
+	image := req.GetImage()
+
+	if strings.TrimSpace(image) == "" || strings.HasPrefix(image, "-") {
+		return nil, status.Errorf(codes.InvalidArgument, "invalid image %q", image)
+	}
+
+	id, err := startContainer(ctx, image)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, status.FromContextError(ctx.Err()).Err()
+		}
+		return nil, status.Errorf(codes.Internal, "%v", err)
+	}
 
 	return &pb.JobReply{
 		Success: true,
-		Message: "OK",
+		Message: id,
 	}, nil
 }
 
 func main() {
-	// Start listening for incoming connections.
-	lis, err := net.Listen("tcp", ":"+common.DaemonPort)
+	lis, err := net.Listen("tcp", net.JoinHostPort(common.DaemonHost, common.DaemonPort))
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	// Create a gRPC server.
 	server := grpc.NewServer()
-
-	// Tell gRPC to use our Server for NodeService RPCs.
 	pb.RegisterNodeServiceServer(server, &Server{})
 
-	fmt.Printf("Daemon listening on %s:%s\n", common.DaemonHost, common.DaemonPort)
-
-	// Start serving requests.
+	log.Printf("listening on %s", lis.Addr())
 	log.Fatal(server.Serve(lis))
 }
