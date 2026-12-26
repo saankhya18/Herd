@@ -10,6 +10,7 @@ service NodeService {
 
 message JobRequest {
   string image = 1;
+  int32 gpus = 2;
 }
 
 message JobReply {
